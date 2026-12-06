@@ -33,3 +33,15 @@ Deixa un informe amb el % completat a `C:\Tools\Informe-Setup.txt`.
 4. Configuració: energia, serveis, registre (rendiment, aparença, privacitat), fons negre, dreceres
 5. Fer-ho tot
 6. **Actualitzar-ho tot**: `winget upgrade --all` + Windows Update (PSWindowsUpdate). Sense preguntes, es pot repetir sempre
+7. **Desfer (rollback)**: llista el que està fet, demana confirmació (`SI`) i ho desfà en ordre invers
+
+## Rollback
+
+La primera vegada que s'aplica cada ítem, el script desa com estava a `C:\Tools\win-setup-estat.xml`
+(valors de registre, tipus d'inici dels serveis, pla d'energia, zona horària, fons de pantalla...).
+Desfer ho restaura amb això. Si l'ítem ja estava aplicat abans de tenir historial, es fan servir els
+valors per defecte de Windows.
+
+No es pot desfer per script: Windows Update, les versions noves de programes i les apps de Windows
+eliminades (algunes es poden tornar a baixar de la Microsoft Store). Per a un estat 100% idèntic,
+fes un snapshot de la VM abans de començar.

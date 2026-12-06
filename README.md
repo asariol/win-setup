@@ -16,6 +16,12 @@ Sense menú (fa tot el que falta i surt):
 $env:WS_AUTO='1'; irm https://raw.githubusercontent.com/asariol/win-setup/main/Setup-Win.ps1 | iex
 ```
 
+Només actualitzacions, sense menú:
+
+```powershell
+$env:WS_AUTO='update'; irm https://raw.githubusercontent.com/asariol/win-setup/main/Setup-Win.ps1 | iex
+```
+
 Es pot executar tants cops com calgui: només toca el que falta.
 Deixa un informe amb el % completat a `C:\Tools\Informe-Setup.txt`.
 
@@ -26,3 +32,4 @@ Deixa un informe amb el % completat a `C:\Tools\Informe-Setup.txt`.
 3. Components: scripts `.ps1`, Sysinternals, PATH, OpenSSH, RSAT
 4. Configuració: energia, serveis, registre (rendiment, aparença, privacitat), fons negre, dreceres
 5. Fer-ho tot
+6. **Actualitzar-ho tot**: `winget upgrade --all` + Windows Update (PSWindowsUpdate). Sense preguntes, es pot repetir sempre

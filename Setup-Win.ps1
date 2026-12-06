@@ -4,6 +4,8 @@
 #     irm https://raw.githubusercontent.com/asariol/win-setup/main/Setup-Win.ps1 | iex
 #  Sense menú (ho fa tot, només el que falta):
 #     $env:WS_AUTO='1'; irm https://raw.githubusercontent.com/asariol/win-setup/main/Setup-Win.ps1 | iex
+#  Només actualitzacions (winget + Windows Update), sense menú:
+#     $env:WS_AUTO='update'; irm https://raw.githubusercontent.com/asariol/win-setup/main/Setup-Win.ps1 | iex
 #
 #  ARQUITECTURA (nivell scripting)
 #   1. DADES    : llistes de programes, claus de registre i dreceres.
@@ -406,6 +408,37 @@ function Fes-Tot {
     Mostra-Informe
 }
 
+# Actualitza TOT: programes de tercers (winget) + Windows Update (mòdul PSWindowsUpdate).
+# No pregunta res: es pot executar tants cops com es vulgui.
+function Fes-Updates {
+    Write-Host "`n=============== ACTUALITZACIONS ===============" -ForegroundColor Cyan
+
+    # 1) Programes de tercers amb winget
+    Write-Host "`n>> winget: programes amb actualització disponible" -ForegroundColor Cyan
+    winget upgrade --accept-source-agreements | Out-Host
+    Write-Host "`n>> winget upgrade --all" -ForegroundColor Cyan
+    winget upgrade --all --silent --accept-package-agreements --accept-source-agreements | Out-Host
+    Refresh-Winget; Refresh-Path
+
+    # 2) Windows Update (sistema, drivers, Defender...). El mòdul s'instal·la el primer cop.
+    Write-Host "`n>> Windows Update" -ForegroundColor Cyan
+    try {
+        if (-not (Get-Module -ListAvailable -Name PSWindowsUpdate)) {
+            Write-Host '   Instal·lant el mòdul PSWindowsUpdate (només el primer cop)...' -ForegroundColor DarkGray
+            Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -EA Stop | Out-Null
+            Install-Module PSWindowsUpdate -Force -EA Stop
+        }
+        Import-Module PSWindowsUpdate -EA Stop
+        Get-WindowsUpdate -MicrosoftUpdate -Install -AcceptAll -IgnoreReboot -Verbose | Out-Host
+        if (Get-WURebootStatus -Silent) { Write-Host "`n   [!] Cal reiniciar l'equip per acabar d'aplicar les actualitzacions." -ForegroundColor Yellow }
+        else { Write-Host "`n   [OK] Windows Update al dia (no cal reiniciar)." -ForegroundColor Green }
+    } catch { Write-Host "   ERROR Windows Update: $($_.Exception.Message)" -ForegroundColor Red }
+
+    # 3) Resum: què queda per actualitzar a winget
+    Write-Host "`n>> Resum winget (el que quedi aquí no s'ha pogut actualitzar)" -ForegroundColor Cyan
+    winget upgrade --accept-source-agreements | Out-Host
+}
+
 # L'Explorador es reinicia només al final (aplica tema, barra, icones...)
 function Aplica-Explorer {
     if ($global:NeedExplorer) { Stop-Process -Name explorer -Force -EA 0; $global:NeedExplorer = $false }
@@ -417,7 +450,8 @@ function Aplica-Explorer {
 Write-Host 'Llegint estat (winget i característiques de Windows)...' -ForegroundColor DarkGray
 Refresh-Winget; Refresh-Caps; Refresh-Path
 
-if ($env:WS_AUTO -eq '1') { Fes-Tot; Aplica-Explorer; return }
+if ($env:WS_AUTO -eq '1')      { Fes-Tot; Aplica-Explorer; return }
+if ($env:WS_AUTO -eq 'update') { Fes-Updates; return }
 
 while ($true) {
     Write-Host "`n=============== win-setup ===============" -ForegroundColor Cyan
@@ -426,6 +460,7 @@ while ($true) {
     Write-Host '  3) Components de Windows, Sysinternals i PATH'
     Write-Host '  4) Configuració (rendiment, estètica, privacitat, dreceres)'
     Write-Host '  5) Fer-ho tot (només el que falta)'
+    Write-Host '  6) ACTUALITZAR-HO TOT (programes winget + Windows Update)'
     Write-Host '  q) Sortir'
     $o = Read-Host 'Opció'
     switch ($o) {
@@ -434,6 +469,7 @@ while ($true) {
         '3' { Menu-Seccio 'Components' 'Components de Windows, Sysinternals i PATH' }
         '4' { Menu-Seccio 'Configuració' 'Configuració' }
         '5' { Fes-Tot; Aplica-Explorer }
+        '6' { Fes-Updates }
         'q' { Aplica-Explorer; Write-Host 'Reinicia l''equip per aplicar-ho tot (PATH, RSAT, serveis).'; return }
     }
 }

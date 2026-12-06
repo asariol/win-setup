@@ -98,7 +98,6 @@ $RegAparenca = @(
  'E\Explorer\HideDesktopIcons\NewStartPanel|{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}|0'
 )
 $RegPrivacitat = @(
- 'HKLM\SOFTWARE\Policies\Microsoft\Dsh|AllowNewsAndInterests|0',
  'E\Explorer\Advanced|Start_TrackDocs|0',
  'E\Explorer\Advanced|Start_IrisRecommendations|0',
  'E\Explorer\Advanced|Start_AccountNotifications|0',
@@ -116,7 +115,7 @@ $RegPrivacitat = @(
 )
 
 # --- 1c. Apps de Windows que sobren ---
-$global:Bloat = @('Microsoft.BingNews','Microsoft.BingWeather','Microsoft.GamingApp','Microsoft.XboxGamingOverlay',
+$global:Bloat = @('MicrosoftWindows.Client.WebExperience','Microsoft.BingNews','Microsoft.BingWeather','Microsoft.GamingApp','Microsoft.XboxGamingOverlay',
  'Microsoft.MicrosoftSolitaireCollection','Clipchamp.Clipchamp','Microsoft.WindowsFeedbackHub','Microsoft.GetHelp',
  'Microsoft.Todos','Microsoft.ZuneMusic','Microsoft.ZuneVideo','Microsoft.YourPhone')
 
@@ -124,7 +123,7 @@ $global:Bloat = @('Microsoft.BingNews','Microsoft.BingWeather','Microsoft.Gaming
 $global:Dreceres = @(
  '01 Editors|Notepad++|Notepad++|Editor de text per a logs i configs',
  '01 Editors|gVim|Vim|Editor de text avançat',
- '02 Consola|PowerShell 7|PowerShell 7|Shell moderna i scripts',
+ '02 Consola|cmd:pwsh|PowerShell 7|Shell moderna i scripts',
  '02 Consola|=%LOCALAPPDATA%\Microsoft\WindowsApps\wt.exe|Windows Terminal|Terminal amb pestanyes',
  '02 Consola|Git Bash|Git Bash|Comandes tipus Linux',
  '03 Xarxa|Advanced IP Scanner|Advanced IP Scanner|Escaneig de Xarxa',
@@ -137,7 +136,7 @@ $global:Dreceres = @(
  '04 Accés Remot|AnyDesk|AnyDesk|Suport remot als clients',
  '04 Accés Remot|RustDesk|RustDesk|Suport remot de codi obert',
  '05 Sistema|=C:\Tools\Sysinternals|Sysinternals Suite|Diagnòstic avançat del sistema',
- '05 Sistema|Everything|Everything|Cerca instantània de fitxers',
+ '05 Sistema|pf:Everything.exe|Everything|Cerca instantània de fitxers',
  '05 Sistema|exe:NirLauncher.exe|NirSoft NirLauncher|Utilitats de diagnòstic',
  '05 Sistema|7-Zip File Manager|7-Zip|Compressor i descompressor',
  '06 Dades i Recuperació|HxD|HxD|Editor hexadecimal',
@@ -150,7 +149,7 @@ $global:Dreceres = @(
  '09 Admin Windows|Active Directory Users and Computers|AD Users and Computers|Usuaris i equips del domini',
  '09 Admin Windows|Group Policy Management|Group Policy Management|Polítiques de grup',
  '09 Admin Windows|DNS|DNS Manager|Gestió de DNS',
- '10 Utilitats|SumatraPDF|SumatraPDF|Visor de PDF lleuger',
+ '10 Utilitats|pf:SumatraPDF.exe|SumatraPDF|Visor de PDF lleuger',
  '10 Utilitats|ShareX|ShareX|Captures per documentar'
 )
 
@@ -171,7 +170,7 @@ foreach ($l in $global:AppsData) {
 # --- Secció "Components" (Windows, PATH, Sysinternals) ---
 $global:Items += Nou-Item 'Components' 'Scripts' 'Permetre scripts .ps1 (RemoteSigned)' 'custom' $null `
     { (Get-ExecutionPolicy -Scope LocalMachine) -eq 'RemoteSigned' } `
-    { Set-ExecutionPolicy RemoteSigned -Scope LocalMachine -Force }
+    { Set-ExecutionPolicy RemoteSigned -Scope LocalMachine -Force -EA SilentlyContinue }
 
 $global:Items += Nou-Item 'Components' 'Sistema' 'Sysinternals Suite (a C:\Tools\Sysinternals)' 'custom' $null `
     { (Get-ChildItem C:\Tools\Sysinternals -Filter *.exe -EA 0 | Measure-Object).Count -ge 10 } `
@@ -227,7 +226,7 @@ $global:Items += Nou-Item 'Configuració' 'Aparença' 'Menú contextual clàssic
 
 $global:Items += Nou-Item 'Configuració' 'Privacitat' 'Sense widgets/notícies/temps, suggeriments, anuncis ni telemetria' 'reg' $RegPrivacitat
 
-$global:Items += Nou-Item 'Configuració' 'Neteja' 'Apps de Windows innecessàries fora (Xbox, Bing, Solitaire...)' 'custom' $null `
+$global:Items += Nou-Item 'Configuració' 'Neteja' 'Apps de Windows innecessàries fora (Widgets, Xbox, Bing, Solitaire...)' 'custom' $null `
     { $n = (Get-AppxPackage -AllUsers -EA 0).Name; -not ($global:Bloat | Where-Object { $n -contains $_ }) } `
     { foreach ($b in $global:Bloat) { Get-AppxPackage -AllUsers $b -EA 0 | Remove-AppxPackage -AllUsers -EA 0 } }
 
@@ -244,6 +243,8 @@ $global:Items += Nou-Item 'Configuració' 'Escriptori' 'Carpetes i accessos dire
         foreach ($line in $global:Dreceres) {
             $f = $line -split '\|'; $t = $null
             if ($f[1] -like '=*')        { $t = [Environment]::ExpandEnvironmentVariables($f[1].Substring(1)) }
+            elseif ($f[1] -like 'cmd:*') { $t = (Get-Command $f[1].Substring(4) -EA 0 | Select-Object -First 1).Source }
+            elseif ($f[1] -like 'pf:*')  { $t = (Get-ChildItem $env:ProgramFiles,${env:ProgramFiles(x86)},$env:LOCALAPPDATA,"$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 -Filter $f[1].Substring(3) -EA 0 | Select-Object -First 1).FullName }
             elseif ($f[1] -like 'exe:*') { $t = (Get-ChildItem $pk -Recurse -Filter $f[1].Substring(4) -EA 0 | Select-Object -First 1).FullName }
             else                         { $t = ($lnks | Where-Object BaseName -like "*$($f[1])*" | Sort-Object { $_.BaseName.Length } | Select-Object -First 1).FullName }
             if ($t -and (Test-Path -LiteralPath $t)) {
@@ -268,7 +269,9 @@ function Refresh-Winget {
     else { $global:InstIds = $null }   # si falla, es consulta programa a programa
 }
 function Refresh-Caps {
-    $global:CapsOk = @('OpenSSH.Client*','Rsat.*' | ForEach-Object { Get-WindowsCapability -Online -Name $_ -EA 0 } | Where-Object State -eq 'Installed' | ForEach-Object Name)
+    $c = @('OpenSSH.Client*','Rsat.*' | ForEach-Object { Get-WindowsCapability -Online -Name $_ -EA 0 })
+    $global:CapsOk   = @($c | Where-Object State -eq 'Installed'      | ForEach-Object Name)
+    $global:CapsPend = @($c | Where-Object State -eq 'InstallPending' | ForEach-Object Name)   # instal·lat però cal reiniciar
 }
 function Refresh-Path {
     $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
@@ -291,7 +294,11 @@ function Test-It($it) {
             }
             if ($global:InstIds -contains $it.Data) { return 'ok' } else { return 'no' }
         }
-        'cap' { if ($global:CapsOk -contains $it.Data) { return 'ok' } else { return 'no' } }
+        'cap' {
+            if ($global:CapsOk -contains $it.Data) { return 'ok' }
+            if ($global:CapsPend -contains $it.Data) { return 'part' }   # pendent de reinici
+            return 'no'
+        }
         'reg' {
             $n = 0; foreach ($s in $it.Data) { if (Reg-Ok $s) { $n++ } }
             if ($n -eq $it.Data.Count) { return 'ok' } elseif ($n -gt 0) { return 'part' } else { return 'no' }
@@ -308,14 +315,27 @@ function Run-It($it) {
     Write-Host "`n>> $($it.Nom)" -ForegroundColor Cyan
     try {
         switch ($it.Kind) {
-            'app' { winget install --id $it.Data -e -s winget --silent --accept-package-agreements --accept-source-agreements | Out-Host }
+            'app' {
+                winget install --id $it.Data -e -s winget --silent --accept-package-agreements --accept-source-agreements | Out-Host
+                foreach ($arch in 'x64','x86') {
+                    winget list --id $it.Data -e --accept-source-agreements 2>$null | Out-Null
+                    if ($LASTEXITCODE -eq 0) { break }
+                    Write-Host "   >> reintent amb --architecture $arch" -ForegroundColor Yellow
+                    winget install --id $it.Data -e -s winget --architecture $arch --silent --accept-package-agreements --accept-source-agreements | Out-Host
+                }
+                winget list --id $it.Data -e --accept-source-agreements 2>$null | Out-Null
+                if ($LASTEXITCODE -ne 0) { Write-Host "   >> winget search $($it.Data):" -ForegroundColor Yellow; winget search $it.Data --accept-source-agreements | Out-Host }
+            }
             'cap' { Add-WindowsCapability -Online -Name $it.Data -EA Stop | Out-Host }
             'reg' {
                 foreach ($s in $it.Data) {
                     $p = ($s -replace '^E\\', $global:HKE) -split '\|'
-                    $o = reg add $p[0] /v $p[1] /t REG_DWORD /d $p[2] /f 2>&1
-                    if ($LASTEXITCODE -eq 0) { Write-Host "   $($p[1]) = $($p[2])" -ForegroundColor DarkGray }
-                    else { Write-Host "   ERR $($p[0])\$($p[1]): $(($o | Out-String).Trim())" -ForegroundColor Red }
+                    try {
+                        $k = 'Registry::' + $p[0]
+                        if (-not (Test-Path -LiteralPath $k)) { New-Item -Path $k -Force -EA Stop | Out-Null }
+                        New-ItemProperty -LiteralPath $k -Name $p[1] -Value ([int]$p[2]) -PropertyType DWord -Force -EA Stop | Out-Null
+                        Write-Host "   $($p[1]) = $($p[2])" -ForegroundColor DarkGray
+                    } catch { Write-Host "   ERR $($p[0])\$($p[1]): $($_.Exception.Message)" -ForegroundColor Red }
                 }
             }
             'custom' { & $it.Run | Out-Host }

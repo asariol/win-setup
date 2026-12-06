@@ -25,7 +25,7 @@ $global:NeedExplorer = $false                                      # cal reinici
 # ---------------------------------------------------------------------
 # 0. COMPROVACIONS PRÈVIES
 # ---------------------------------------------------------------------
-if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrator')) {
+if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host 'Executa PowerShell com a administrador.' -ForegroundColor Red; return
 }
 if (-not (Get-Command winget -EA 0)) {

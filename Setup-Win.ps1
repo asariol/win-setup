@@ -32,6 +32,8 @@ if (-not (Get-Command winget -EA 0)) {
     Write-Host "No trobo winget. Actualitza 'App Installer' des de Microsoft Store." -ForegroundColor Red; return
 }
 New-Item -ItemType Directory -Path C:\Tools\Scripts -Force | Out-Null
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}          # accents correctes a la sortida de winget
+Set-ExecutionPolicy Bypass -Scope Process -Force -EA 0                              # només aquesta sessió: permet carregar mòduls (PSWindowsUpdate)
 
 # ---------------------------------------------------------------------
 # 1. DADES
@@ -96,7 +98,6 @@ $RegAparenca = @(
  'E\Explorer\HideDesktopIcons\NewStartPanel|{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}|0'
 )
 $RegPrivacitat = @(
- 'E\Explorer\Advanced|TaskbarDa|0',
  'HKLM\SOFTWARE\Policies\Microsoft\Dsh|AllowNewsAndInterests|0',
  'E\Explorer\Advanced|Start_TrackDocs|0',
  'E\Explorer\Advanced|Start_IrisRecommendations|0',
@@ -276,8 +277,8 @@ function Refresh-Path {
 # Comprova una clau 'Clau|Valor|Dada'
 function Reg-Ok($s) {
     $p = ($s -replace '^E\\', $global:HKE) -split '\|'
-    $v = Get-ItemPropertyValue -LiteralPath ('Registry::' + $p[0]) -Name $p[1] -EA 0
-    return ($null -ne $v) -and ($v -eq [int]$p[2])
+    try { $v = Get-ItemPropertyValue -LiteralPath ('Registry::' + $p[0]) -Name $p[1] -EA Stop } catch { return $false }
+    return ($v -eq [int]$p[2])
 }
 
 # Test-It -> 'ok' (fet), 'part' (parcial) o 'no' (pendent)
@@ -417,6 +418,8 @@ function Fes-Updates {
     Write-Host "`n>> winget: programes amb actualització disponible" -ForegroundColor Cyan
     winget upgrade --accept-source-agreements | Out-Host
     Write-Host "`n>> winget upgrade --all" -ForegroundColor Cyan
+    # Paquets que fallen a proposit en aquest equip (guest agent de QEMU/UTM: MSI x64 que falla a ARM): es pinegen i winget els salta
+    foreach ($id in 'SoftwareFreedomConservancy.QEMUGuestAgent') { winget pin add --id $id -e --accept-source-agreements 2>&1 | Out-Null }
     winget upgrade --all --silent --accept-package-agreements --accept-source-agreements | Out-Host
     Refresh-Winget; Refresh-Path
 
@@ -435,7 +438,7 @@ function Fes-Updates {
     } catch { Write-Host "   ERROR Windows Update: $($_.Exception.Message)" -ForegroundColor Red }
 
     # 3) Resum: què queda per actualitzar a winget
-    Write-Host "`n>> Resum winget (el que quedi aquí no s'ha pogut actualitzar)" -ForegroundColor Cyan
+    Write-Host "`n>> Resum winget (si diu que no troba cap paquet, és que no queda res per actualitzar)" -ForegroundColor Cyan
     winget upgrade --accept-source-agreements | Out-Host
 }
 

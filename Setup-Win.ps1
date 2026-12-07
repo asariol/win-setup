@@ -48,6 +48,7 @@ $global:AppsData = @(
  'Consola|Git.Git|Git i Git Bash|Control de versions i comandes tipus Linux',
  'Navegadors|Mozilla.Firefox|Firefox|Navegador de codi obert',
  'Navegadors|Google.Chrome|Google Chrome|Navegador de Google',
+ 'Navegadors|Brave.Brave|Brave|Navegador centrat en la privacitat',
  'Xarxa|Famatech.AdvancedIPScanner|Advanced IP Scanner|Escaneig de Xarxa',
  'Xarxa|WiresharkFoundation.Wireshark|Wireshark|Captura i anàlisi de paquets',
  'Xarxa|Insecure.Nmap|Nmap|Escàner de ports i equips (consola)',
@@ -154,7 +155,8 @@ $global:Dreceres = @(
  '10 Utilitats|pf:SumatraPDF.exe|SumatraPDF|Visor de PDF lleuger',
  '10 Utilitats|ShareX|ShareX|Captures per documentar',
  '11 Navegadors|Firefox|Firefox|Navegador de codi obert',
- '11 Navegadors|Google Chrome|Google Chrome|Navegador de Google'
+ '11 Navegadors|Google Chrome|Google Chrome|Navegador de Google',
+ '11 Navegadors|Brave|Brave|Navegador centrat en la privacitat'
 )
 
 # ---------------------------------------------------------------------

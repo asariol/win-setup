@@ -46,6 +46,8 @@ $global:AppsData = @(
  'Consola|Microsoft.PowerShell|PowerShell 7|Shell moderna i scripts',
  'Consola|Microsoft.WindowsTerminal|Windows Terminal|Terminal amb pestanyes',
  'Consola|Git.Git|Git i Git Bash|Control de versions i comandes tipus Linux',
+ 'Navegadors|Mozilla.Firefox|Firefox|Navegador de codi obert',
+ 'Navegadors|Google.Chrome|Google Chrome|Navegador de Google',
  'Xarxa|Famatech.AdvancedIPScanner|Advanced IP Scanner|Escaneig de Xarxa',
  'Xarxa|WiresharkFoundation.Wireshark|Wireshark|Captura i anàlisi de paquets',
  'Xarxa|Insecure.Nmap|Nmap|Escàner de ports i equips (consola)',
@@ -150,7 +152,9 @@ $global:Dreceres = @(
  '09 Admin Windows|Group Policy Management|Group Policy Management|Polítiques de grup',
  '09 Admin Windows|DNS|DNS Manager|Gestió de DNS',
  '10 Utilitats|pf:SumatraPDF.exe|SumatraPDF|Visor de PDF lleuger',
- '10 Utilitats|ShareX|ShareX|Captures per documentar'
+ '10 Utilitats|ShareX|ShareX|Captures per documentar',
+ '11 Navegadors|Firefox|Firefox|Navegador de codi obert',
+ '11 Navegadors|Google Chrome|Google Chrome|Navegador de Google'
 )
 
 # ---------------------------------------------------------------------
